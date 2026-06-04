@@ -182,18 +182,18 @@ if (cover) {
       const { error: dbError } = await supabase
         .from("songs")
         .insert([
-          {
-            title: file.name,
-            file_url: publicUrlData.publicUrl,
-            cover_url: coverUrl,
-            user_id: user.id,
-            user_name:
-              user.user_metadata?.full_name ||
-              user.user_metadata?.name ||
-              user.email,
-              
-          },
-        ])
+{
+  title: file.name,
+  file_url: publicUrlData.publicUrl,
+  cover_url: coverUrl,
+  user_id: user.id,
+  user_name:
+    user.user_metadata?.full_name ||
+    user.user_metadata?.name ||
+    user.email,
+
+  user_avatar: profile?.avatar_url,
+}        ])
 
       if (dbError) {
         throw dbError
@@ -225,13 +225,20 @@ async function uploadAvatar() {
     return
   }
 
+  console.log("AVATAR:", avatar)
+  console.log("USER:", user)
   const fileName = `${user.id}-${Date.now()}`
 
-  const { data: uploadData, error: uploadError } =
-    await supabase.storage
-      .from("avatars")
-      .upload(fileName, avatar)
+console.log("ANTES DO UPLOAD")
 
+const { data: uploadData, error: uploadError } =
+  await supabase.storage
+    .from("avatars")
+    .upload(fileName, avatar)
+
+console.log("DEPOIS DO UPLOAD")
+console.log("UPLOAD DATA:", uploadData)
+console.log("UPLOAD ERROR:", uploadError)
   console.log("UPLOAD DATA:", uploadData)
   console.log("UPLOAD ERROR:", uploadError)
 
@@ -396,10 +403,15 @@ async function logout() {
     shadow-xl
   "
 >
-<div className="flex items-center gap-3 p-4 pb-2">  <div className="w-10 h-10 rounded-full bg-zinc-700 flex items-center justify-center">
-    🎤
-  </div>
-
+<div className="flex items-center gap-3 p-4 pb-2">  
+<img
+  src={
+    song.user_avatar ||
+    "https://placehold.co/50x50"
+  }
+  alt="Avatar"
+  className="w-10 h-10 rounded-full object-cover border border-zinc-700"
+/>
   <div>
     <p className="text-green-400 font-semibold">
       {song.user_name || "Artista desconhecido"}
